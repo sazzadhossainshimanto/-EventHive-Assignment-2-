@@ -1,5 +1,6 @@
 import type { RequestHandler } from "express";
 import { eventService } from "./event.service";
+import { AppError } from "../../errors/AppError";
 
 
 const createEvent : RequestHandler = async (req, res, next) => {
@@ -10,18 +11,19 @@ const createEvent : RequestHandler = async (req, res, next) => {
         
 
         res.status(201).json({
-            status: true,
-            message: "event created successfully",
+            success: true,
+            message: "Event created successfully",
             data: result.rows[0]
         })
 
 
-    } catch (error : any) {
-        res.status(404).json({
-            status: "error",
-            message: error.message,
-        })
+    } catch (error : any)  {
+    if (error instanceof AppError) {
+        throw error;
     }
+
+    throw new AppError(500, "Something went wrong");
+}
 
 
 };
@@ -39,15 +41,9 @@ const getAllEvents : RequestHandler = async (req, res, next) =>{
     } catch (error : any ) {
 
         if (error.message === "event not found") {
-        return res.status(400).json({
-            success: false,
-            message: error.message
-        });}
-
-        res.status(404).json({
-            status: "error",
-            message: error instanceof Error ? error.message : "An error occurred"
-        })
+        return next(new AppError(400, error.message));}
+            return next(new AppError(500,  error instanceof Error ? error.message : "An error occurred"));
+       
     }
 };
 const getSingleEvent : RequestHandler = async (req, res, next)=>{
@@ -64,55 +60,61 @@ const getSingleEvent : RequestHandler = async (req, res, next)=>{
             "message": "Event retrieved successfully",
             data: result
         })
-    } catch (error) {
-        res.status(404).json({
-            status: "error",
-            message: error instanceof Error ? error.message : "An error occurred"
-        })
+    } catch (error: any){
+    if (error instanceof AppError) {
+        return next(error);
     }
+
+    return next(new AppError(500, "Something went wrong"));
+}
 } ;
 
 const updateEvent : RequestHandler = async (req, res, next) => {
 
     try {
          const id = req.params.id;
-        const result = await eventService.updateEvent( id as string, req.body);
 
-        res.status(201).json({
-            status: true,
-            message: "update event  successfully",
+       
+        const result = await eventService.updateEvent( id as string, req.body, req.user?.id);
+
+        res.status(200).json({
+            success: true,
+            message: "Event updated successfully",
             data: result.rows[0]
         })
 
 
     } catch (error : any) {
-        res.status(404).json({
-            status: "error",
-            message: error.message,
-        })
-    };};
-const deleteEvent : RequestHandler = async (req, res, next) => {
-
-    try {
-         const id = req.params.id;
-        const result = await eventService.deleteEvent( id as string);
-
-        res.status(201).json({
-            status: true,
-            message: "Event deleted successfully",
-            data: result 
-        })
-
-
-    } catch (error : any) {
-        res.status(404).json({
-            status: "error",
-            message: error.message,
-        })
+    if (error instanceof AppError) {
+        return next(error);
     }
 
+    return next(new AppError(500, "Something went wrong"));
+}};
 
+const deleteEvent: RequestHandler = async (req, res, next) => {
+    try {
+        if (!req.user?.id) {
+            throw new AppError(401, "Unauthorized");
+        }
+
+        await eventService.deleteEvent(
+            req.params.id as string,
+            req.user.id
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Event deleted successfully",
+            data: null
+        });
+
+    } catch (error) {
+        next(error);
+    }
 };
+
+
 
 export const eventController = {
     createEvent,

@@ -6,7 +6,7 @@ const bookingRouter =  Router();
 
 bookingRouter.post('/',authMiddlewere.verify("attendee", "organizer"), bookingConroller.booking)
 bookingRouter.get('/',authMiddlewere.verify("attendee", "organizer"), bookingConroller.getBookhistory)
-bookingRouter.get('/:id/cancel',authMiddlewere.verify("attendee", "organizer"), bookingConroller.calcelBooking)
+bookingRouter.patch('/:id/cancel',authMiddlewere.verify("attendee", "organizer"), bookingConroller.calcelBooking)
 
 
 

@@ -2,7 +2,7 @@ export interface Ievent {
   title: string;
   description: string;
   category: string;
-  date: Date;
+  date: string ;
   location: string;
   available_seats : number;
   total_seats: number;

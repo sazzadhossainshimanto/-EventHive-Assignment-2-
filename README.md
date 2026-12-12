@@ -22,7 +22,6 @@ A RESTful Event Management API built with **Node.js, Express.js, TypeScript, and
 - Node.js
 - Express.js
 - TypeScript
-- Express.js
 - PostgreSQL
 - JSON Web Token (JWT)
 - bcrypt
@@ -135,7 +134,12 @@ For each endpoint, document:
 
 All endpoints follow the assignment specification.
 
+## Interview Questions & Answers (Video)
+
+The following Google Drive folder contains my interview question and answer videos, where I explain the implementation, architecture, and key concepts of the EventHive API project.
+
+**[Watch Interview Question & Answer Videos](https://drive.google.com/drive/folders/1zhlZj3wO686yCg4tNLcW7pWJP5zcAkXl?usp=sharing)**
+
 ## Author
 
 **Sazzad Hossain Shimanto**
-
